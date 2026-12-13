@@ -1,4 +1,15 @@
-Arduino Solar Car Battery Maintainer (25W PWM Charger)
+# Arduino 12 V solar battery maintainer
+
+This project uses PWM to maintain a flooded lead-acid or AGM battery from a nominal 12 V, 25 W solar panel. Choose the board by its hardware before downloading a sketch or fabrication file.
+
+| Board | Identify it by | Files |
+| --- | --- | --- |
+| **Mower Rev B2** | 60 × 92 mm enclosure PCB with a soldered ATmega328P-AU, CH340C and LM2576-5.0 | [PCB, schematic and fit sheet](hardware/mower-rev-b2/) · [Firmware 2.0 and calibration](src/mower-rev-b2/) |
+| **Original Nano charger** | Plug-in Arduino Nano and separate buck converter | [Original sketch](src/12v_Solar_Battery_Float_Charger.ino) · [Manual](docs/User%20Manual.md) · [Rev C Gerbers](Gerber/) |
+
+**Mower Rev B2 is a prototype.** The schematic and PCB agree on all 177 pads. Physical fit, fault protection and thermal performance still need bench checks. Firmware 2.0 inhibits charging below 0 °C (32 °F) at the battery probe. [Verification record](hardware/mower-rev-b2/Verification.md) · [Bench checks](hardware/mower-rev-b2/Build-notes.md#bench-checks-for-the-25-w-variant)
+
+## Original Arduino Nano charger
 
 This project is an open-source Arduino-based smart solar maintainer designed to keep a 12V automotive battery (Lead Acid or AGM) fully charged using a small solar panel (25W recommended).
 It is ideal for vehicles stored long-term without access to AC power—such as an SUV parked under a future carport or in remote locations.
@@ -30,13 +41,13 @@ ADC scaling & offset
 Capture bulk & float voltages
 Select °C / °F
 All settings saved to EEPROM
-Safe Night Behavior: Charger shuts off and isolates battery when panel voltage drops.
+Night mode turns off PWM when panel voltage drops. Verify reverse current on the assembled board.
 
 Hardware Overview
 
 The charger uses simple, robust components:
 Arduino Nano (ATmega328P)
-25 W 12 V solar panel (100 W panel supported if PWM only)
+25 W nominal 12 V solar panel. A 100 W panel requires separate current, thermal and protection checks.
 P-channel MOSFET for high-side PWM control
 Schottky blocking diode (5 A+)
 NTC 10k thermistor for temperature sensing
@@ -77,23 +88,13 @@ Situations where AC power isn’t available (driveways, fields, carports).
 Prevents sulfation and preserves battery life.
 This project was designed to maintain a car battery for a vehicle being parked under a carport in an area that doesn't have power ran to it. 
 
-Licensing
+## Licensing
 
-Software: MIT License
+- Firmware and verification code use the [MIT License](LICENSE).
+- Hardware, schematics and BOM use [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt).
+- Documentation uses [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
 
-Hardware (schematics/BOM): CERN-OHL-P v2
-
-Documentation: CC BY 4.0
-
-Repository Contents
-
-src/ – Arduino sketch
-hardware/ – Schematic, wiring diagram, BOM
-docs/ – Manual, SVG graphics, calibration notes
-
-LICENSE.md – Combined licensing info
-
-Contributing
+## Contributing
 
 Pull requests are welcome—especially improvements to:
 
