@@ -7,7 +7,13 @@ This project uses PWM to maintain a flooded lead-acid or AGM battery from a nomi
 | **Mower Rev B2** | 60 × 92 mm enclosure PCB with a soldered ATmega328P-AU, CH340C and LM2576-5.0 | [PCB, schematic and fit sheet](hardware/mower-rev-b2/) · [Firmware 2.0 and calibration](src/mower-rev-b2/) |
 | **Original Nano charger** | Plug-in Arduino Nano and separate buck converter | [Original sketch](src/12v_Solar_Battery_Float_Charger.ino) · [Manual](docs/User%20Manual.md) · [Rev C Gerbers](Gerber/) |
 
-**Mower Rev B2 is a prototype.** The schematic and PCB agree on all 177 pads. Physical fit, fault protection and thermal performance still need bench checks. Firmware 2.0 inhibits charging below 0 °C (32 °F) at the battery probe. [Verification record](hardware/mower-rev-b2/Verification.md) · [Bench checks](hardware/mower-rev-b2/Build-notes.md#bench-checks-for-the-25-w-variant)
+## Mower Rev B2 · December 13, 2026
+
+**Do not fabricate this layout.** The latest [EasyEDA board](hardware/mower-rev-b2/) moves the solar fuse and other parts to make room for the enclosure wiring. The [full-size fit sheet](hardware/mower-rev-b2/Enclosure-fit-sheet.pdf) shows the new wire positions.
+
+The PCB still matches all 177 schematic pad assignments. The copper has three incomplete connections and one clearance violation. See the [routing checks and locations](hardware/mower-rev-b2/Verification.md) before building. Firmware 2.0 is unchanged and inhibits charging below 0 °C (32 °F) at the battery probe.
+
+[<img src="hardware/mower-rev-b2/Gerber-top-preview.png" width="300" alt="Rev B2 component side with F1 angled at the upper right and the cable pads at each end">](hardware/mower-rev-b2/)
 
 ## Original Arduino Nano charger
 
