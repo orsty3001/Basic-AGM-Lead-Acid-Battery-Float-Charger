@@ -1,6 +1,6 @@
 # Mower solar float charger • Rev B2
 
-**December 13, 2026 · Do not fabricate or power this layout.** The wire-entry revision has [three incomplete connections and a clearance violation](Verification.md). Use the [fit sheet](Enclosure-fit-sheet.pdf) for an unpowered mock-up. The assembly and test procedures below apply after the routing is corrected and checked.
+**December 13, 2026 · Corrected wire-entry prototype.** The [routing checks](Verification.md) passed on the latest export. Review the fill geometry and routed slots before fabrication. Use the [fit sheet](Enclosure-fit-sheet.pdf) for an unpowered mock-up. Physical qualification is still pending.
 
 The winter mower maintainer uses a 25 W panel, a board-mounted ATmega328P-AU and an LM2576-5.0. Open the PCB JSON in EasyEDA Standard and the circuit drawing in KiCad 9 or the accompanying PDF. The enclosure, actual battery, harness fault protection, and thermal and electrical behavior still need physical qualification.
 
@@ -99,7 +99,7 @@ The target powers itself from its 5 V regulator. Set the ISP programmer to sense
 
 The stock Arduino AVR Boards 1.8.3 Nano bootloader recipe sets the extended fuse to `0xFD`. Before unattended use, confirm the brownout setting against the 16 MHz operating range and measure D9 and gate-to-source voltage during slow power ramps and repeated resets. Check the entire panel-powered circuit during dawn and dusk conditions. [ATmega328P speed grades and brownout characteristics](https://docs.arduino.cc/resources/datasheets/Atmel-42735-8-bit-AVR-Microcontroller-ATmega328-328P_Datasheet.pdf)
 
-**Routing incomplete.** The R8-to-U1 receive trace stops short of its via and the two RESET switch lands are separate on the bare PCB. See the [routing details](Verification.md).
+The corrected PCB connects R8 pad 2 to ATmega pin 30 through the bottom receive trace. A top trace now joins SW3 pads 1 and 2, so the bare board connects C41 to the MCU and ISP reset pins. Confirm both paths with a meter before installing the switch. [Routing close-ups](Routing-review.png)
 
 The intended serial path is CH340C TXD2 → 1 kΩ → AVR RXD30 and AVR TXD31 → 1 kΩ → CH340C RXD3. DTR13 drives RESET through **C41, 100 nF, 0603**. A 10 kΩ pull-up restores RESET after an approximately 1 ms RC pulse. Reset switch contacts 1/2 are assigned to RESET and contacts 3/4 to GND. Verify these are the two separate contact pairs on the purchased switch. Check DTR, RESET pulse amplitude and recovery, manual reset, UART traffic and a normal serial upload after ISP programming. [C41, Murata GCM188R71H104KA57D](https://ds.murata.com/simsurfing/mlcc.html?oripartnumbers=%5B%22GCM188R71H104KA57D%22%5D&partnumbers=%5B%22GCM188R71H104KA57%22%5D) · [ATmega328P pinout](https://content.arduino.cc/assets/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)
 
@@ -116,7 +116,7 @@ Rev B2 is a **25 W panel prototype**. Measure the panel’s short-circuit curren
 | IRF4905 drain to K51 contact 3 | Two 1.00 mm bottom tracks, 42.55 and 23.87 mm long, overlap slightly at their junction. The former 1.50 mm section is now 1.00 mm. |
 | K51 contact 4 to F2 | 1.00 mm top for 19.54 mm to F2 pin 3, with R51 tapping the trace. F2 lands 3/4 are joined with 1.50 mm copper on both faces. |
 | F2 to BAT+ | The top uses overlapping 1.00 and 2.00 mm runs. The bottom uses 2.00 mm runs. The direct tracks from lands 1 and 2 measure about 6.3–6.5 mm. |
-| BAT− to PV− | Both through-hole pads connect through the GND fills. The separate GND error is an orphan via outside the board. Recheck return continuity and voltage drop after routing corrections. |
+| BAT− to PV− | Both through-hole pads connect through the GND fills. The exported copper joins all 55 ground pads and vias, including the three ATmega ground pins. Verify continuity on the assembled board and measure return voltage drop under load. |
 
 At 20 °C with **35 µm finished copper assumed**, 1.00 mm wide copper has about 0.493 mΩ/mm, and 1.50 mm wide copper about 0.328 mΩ/mm. The earlier voltage-drop estimate no longer applies because the battery path is narrower and the solar path uses both faces. Check the voltage drop and temperature along the two 1.00 mm battery runs, particularly at K51 and the holders. Actual layer thickness, etch tolerance, surrounding copper and sealed-box temperatures determine the usable current. The 1.00 mm runs and the diode/holders are first measurement points. [NIST copper resistivity at 20 °C](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e4.pdf#page=39) · [IPC-2152 conductor temperature rise](https://www.ipc.org/TOC/IPC-2152.pdf)
 

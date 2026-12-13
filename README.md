@@ -9,9 +9,9 @@ This project uses PWM to maintain a flooded lead-acid or AGM battery from a nomi
 
 ## Mower Rev B2 · December 13, 2026
 
-**Do not fabricate this layout.** The latest [EasyEDA board](hardware/mower-rev-b2/) moves the solar fuse and other parts to make room for the enclosure wiring. The [full-size fit sheet](hardware/mower-rev-b2/Enclosure-fit-sheet.pdf) shows the new wire positions.
+**All four routing errors are resolved.** EasyEDA checked 59 of 59 nets and reported zero errors. Independent checks of the exported Gerbers found no opens or shorts. See the [corrected board](hardware/mower-rev-b2/) and [routing details](hardware/mower-rev-b2/Verification.md).
 
-The PCB still matches all 177 schematic pad assignments. The copper has three incomplete connections and one clearance violation. See the [routing checks and locations](hardware/mower-rev-b2/Verification.md) before building. Firmware 2.0 is unchanged and inhibits charging below 0 °C (32 °F) at the battery probe.
+The rotated solar fuse leaves room for the enclosure wiring. The [full-size fit sheet](hardware/mower-rev-b2/Enclosure-fit-sheet.pdf) shows the wire positions. Rev B2 remains a prototype pending fabrication review, enclosure fit and bench testing. Firmware 2.0 is unchanged and inhibits charging below 0 °C (32 °F) at the battery probe.
 
 [<img src="hardware/mower-rev-b2/Gerber-top-preview.png" width="300" alt="Rev B2 component side with F1 angled at the upper right and the cable pads at each end">](hardware/mower-rev-b2/)
 

@@ -1,32 +1,38 @@
 # Rev B2 verification record
 
-**December 13, 2026 · Do not fabricate.** This [EasyEDA Standard PCB](Mower-Float-Charger-Rev-B2.json) and the [review archive](Gerbers-DO-NOT-FABRICATE.zip) preserve the wire-entry layout as exported. EasyEDA 6.5.61 reported **three incomplete connections and one clearance violation**. The [earlier checks](https://github.com/orsty3001/Basic-AGM-Lead-Acid-Battery-Float-Charger/blob/148b83b32ec13fb5a9a9dcbd37f3a993ea3d83bf/hardware/mower-rev-b2/Verification.md) apply only to the previous layout.
+**December 13, 2026 · Corrected wire-entry layout.** EasyEDA Standard 6.5.61 reported **59 / 59 nets and zero DRC errors**. Two independent checks of the [exported Gerbers and drills](Gerbers-for-review.zip) found no opens or shorts between assigned nets. The [PCB source](Mower-Float-Charger-Rev-B2.json) and review archive come from the same saved board.
 
-## Where to inspect
+## Routing corrections
 
-![Four copper details showing the RX gap, separated reset pads, ground via outside the board and the ISP clearance violation](Routing-review.png)
+![Updated copper showing the UART connection, reset bridge, removed ground via and increased separation between the ISP nets](Routing-review.png)
 
-Coordinates below are in millimeters from the top-left of the PCB bounding box, with X increasing to the right and Y down. The layer views use this same orientation.
+| Previous finding | Result on the corrected PCB |
+| --- | --- |
+| UART receive | Bottom trace `gge8801044` now reaches via `gge36944`. R8 pad 2 and ATmega pin 30 share a continuous copper path. |
+| Reset switch | Top trace `gge8802548` joins SW3 pads 1 and 2. C41, ATmega pin 29, the pull-up and ISP RESET connect on the bare PCB. |
+| Ground | The off-board via `gge8802496` and its drill are gone. All 55 ground pads and vias form one connected group, including ATmega pins **3, 5 and 21**, PV− and BAT−. |
+| ISP spacing | The SCK track and MOSI via previously separated by 0.1445 mm now have about 1.244 mm of clearance. The closest bottom-layer copper anywhere between the two nets is **0.3048 mm**. |
 
-| EasyEDA finding | Location and effect | Next layout check |
-| --- | --- | --- |
-| 01 · `MCU_UART_RXD_D0` open | Bottom trace `gge8801044` stops **0.197 mm** short of the copper of via `gge36944` at (36.068, 64.186). R8 pad 2 has no copper path to ATmega pin 30. | Reconnect the bottom trace to the R8 via. Check the entire path from the CH340C through R8. |
-| 02 · `MCU_RESET_N` open | C41 pin 2 reaches SW3 pad 1 at (48.895, 75.171). SW3 pad 2 at (57.785, 75.171) reaches ATmega pin 29, the pull-up and ISP RESET. The bare PCB leaves those groups separate. | Restore continuity across pads 1 and 2 and verify the switch contact pairing. Auto-reset currently depends on an internal switch contact. |
-| 03 · `GND` open | Via `gge8802496` at (80.899, 46.660) lies **20.899 mm beyond the right edge**. It appears on both copper layers and in the drill data. All 55 in-board ground pads and vias share one conductor, including ATmega pins **3, 5 and 21**, PV− and BAT−. | Remove the stray via or place it on its intended GND copper. Check the complete export extents, including drills. |
-| 04 · ISP clearance | The bottom SCK trace `gge8800213` passes the MOSI via `gge850106` at (35.941, 51.994). EasyEDA displays 0.151 mm. The exported copper measures about **0.1445 mm**, below the configured **0.1524 mm** minimum. | Increase separation at the diagonal bend and remeasure it after export. |
+The [previous export](https://github.com/orsty3001/Basic-AGM-Lead-Acid-Battery-Float-Charger/blob/8b22212e70c211a16accdaea187c666be93e45e4/hardware/mower-rev-b2/Verification.md) used a 0.1524 mm clearance and 0.254 mm minimum track width. The saved rules now specify approximately 0.100 mm and 0.209 mm respectively. The actual routing also clears the earlier limits. The tightest measured spacing between different assigned nets is about **0.168 mm** between BUCK_5V and ISP_MISO_D12 on the top layer. The narrowest drawn track remains **0.254 mm**.
 
-**Additional profile check.** The outline has two closed mounting slots. Both copper layers also contain isolated fill inside each slot's waste area. Keep those areas clear when rebuilding the fills. Inspect the outline against both copper layers and all drills before releasing a new archive. The [component-side preview](Gerber-top-preview.png) shows only the board area, so the stray via is outside the image.
-
-## Checks on this export
+## Export checks
 
 | Check | Result |
 | --- | --- |
-| Schematic and pin schedule | KiCad 9.0.9 reported zero ERC violations. All 177 PCB pad assignments match the pin schedule and exported schematic netlist. The 59 nets include 39 intended signal or power nets and 20 intentionally isolated pads. Matching net names alone cannot establish continuity. |
-| Native PCB | 49 footprints, 9 loose pads, 133 copper track objects, 39 vias and two GND zones. The minimum drawn trace width is 0.254 mm. Native copper inspection confirms the UART and RESET pad splits and the ISP spacing issue. |
-| Exported copper and plated drills | A vector check mapped all 177 pad and 39 via centers and verified plated transitions against the drill data. It found the three opens above and no shorts between assigned nets. All eight plated slots for the two fuse holders are present. |
-| Independent render | A Gerbv raster check at 20 µm per pixel covered all 216 centers including the off-board via. It found the same three split nets and no shorts. |
-| Mechanical outline | One exterior contour, four concave R9 reliefs and two 3.50 × 4.50 mm routed slots at 79.50 mm pitch. The finished outline remains 60.00 × 92.00 mm. Use the [fit sheet](Enclosure-fit-sheet.pdf) for an unpowered mock-up. |
-| Physical release | Pending. After repairing the routing, rebuild both fills, run DRC, repeat the checks on fresh Gerbers and verify the actual enclosure, harness, fuse coordination, startup, shutdown and thermal behavior. |
+| Schematic and pin schedule | KiCad 9.0.9 reported zero ERC violations. All 177 PCB pad assignments match the pin schedule and exported schematic netlist. There are 39 signal or power nets and 20 intentionally isolated pads. |
+| Native PCB | 49 footprints, 9 loose pads, 134 copper track objects, 38 vias and two GND zones. No split pad groups or different-net clearance violations were found. |
+| Gerber geometry and drills | All 177 pads and 38 vias mapped to their expected copper groups. Each plated transition has drill data. All eight fuse-holder slots are present. No drills lie outside the board. |
+| Independent Gerbv render | At 20 µm per pixel, all 215 pad and via centers mapped to the expected 59 nets, with zero opens and zero shorts. |
+| Board outline | One exterior contour with four concave R9 reliefs and two 3.50 × 4.50 mm slots at 79.50 mm center spacing. The finished outline remains 60.00 × 92.00 mm. |
+
+## Fabrication review
+
+The following details remain in the unmodified EasyEDA export. Confirm them with the board manufacturer before ordering.
+
+- **Ground fill.** A small isolated top-layer fill island lies about 0.077 mm from the adjacent ground pour near (36.32, 55.45) mm, measured right and down from the top-left of the board's bounding box. This same-net gap predates the routing fixes. Check the fabricator's minimum etch gap or remove the floating island on the next pour.
+- **Mounting slots.** Both copper layers contain isolated fill inside the material to be removed for the two slots. Verify that both internal contours are processed as unplated routed cutouts and that the finished slots are clear.
+
+The board remains a prototype. The enclosure fit, cable clearance, startup and shutdown behavior, fault protection and temperature rise still require physical checks. See the [full-size fit sheet](Enclosure-fit-sheet.pdf) and [bench procedure](Build-notes.md#bench-checks-for-the-25-w-variant).
 
 ## Recheck the pin assignments
 
